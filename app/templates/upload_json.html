@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+    <h2>Upload Annotation {{ json_label or ("JSON " ~ json_number) }}</h2>
+    <p>
+        Provide the Label Studio JSON file #{{ json_number }} for task <strong>{{ task_id }}</strong>.
+    </p>
+
+    <form method="post" enctype="multipart/form-data">
+        <label for="json_file">{{ json_label or ("Annotation JSON #" ~ json_number) }}</label>
+        <input id="json_file" name="json_file" type="file" accept=".json" required>
+        <button type="submit" class="btn btn-primary">Upload {{ json_label or ("JSON " ~ json_number) }}</button>
+    </form>
+</section>
+{% endblock %}
+
+
+
+
+

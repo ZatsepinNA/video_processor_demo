@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+    <h2>Connect to Cloud Storage</h2>
+    <p>Enter your MinIO or S3-compatible credentials to connect to cloud storage.</p>
+
+    <form method="post" class="grid">
+        <div>
+            <label for="endpoint">Endpoint</label>
+            <input id="endpoint" name="endpoint" type="text" placeholder="s3.example.com" required>
+        </div>
+        <div>
+            <label for="access_key">Access Key</label>
+            <input id="access_key" name="access_key" type="text" placeholder="Access key" required>
+        </div>
+        <div>
+            <label for="secret_key">Secret Key</label>
+            <input id="secret_key" name="secret_key" type="password" placeholder="Secret key" required>
+        </div>
+        <div>
+            <label for="bucket">Bucket</label>
+            <input id="bucket" name="bucket" type="text" placeholder="source" required>
+        </div>
+        <div>
+            <button type="submit" class="btn">Connect</button>
+        </div>
+    </form>
+</section>
+{% endblock %}
+
+
+
+
+

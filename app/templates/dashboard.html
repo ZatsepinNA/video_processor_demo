@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <h1>Dashboard - Video Processing</h1>
+    <p>Manage your video tasks and annotations. Upload JSON files for each task, then process and publish.</p>
+</div>
+
+<!-- Step 3: Video Processing -->
+<div class="card">
+    <div class="step-header">
+        <div class="step-number">3</div>
+        <div class="step-title-group">
+            <h2>Video Processing</h2>
+            <p class="step-description">
+                Upload 6 JSON annotation files for each task. After all JSONs are uploaded, 
+                click "Process" to generate the dataset. Then publish to Hugging Face.
+            </p>
+        </div>
+    </div>
+    
+    {% if ready_to_process %}
+        <div class="tasks-in-step">
+            {% for task in ready_to_process %}
+                <div class="task-card {% if task.has_all_jsons %}task-card-complete{% endif %}">
+                    <div class="task-card-header">
+                        <h4>{{ task.id }}</h4>
+                        <span class="status-pill status-{{ task.status }}">{{ task.status_label }}</span>
+                    </div>
+                    <div class="task-card-actions">
+                        <div class="json-indicators">
+                            {% for i in range(1, 7) %}
+                                {% set json_key = 'has_json_' ~ i %}
+                                <div class="json-indicator {% if task[json_key] %}json-indicator-active{% else %}json-indicator-inactive{% endif %}" 
+                                     title="JSON {{ i }}"></div>
+                            {% endfor %}
+                        </div>
+                        <div class="json-upload-buttons">
+                            {% for i in range(1, 7) %}
+                                {% set json_key = 'has_json_' ~ i %}
+                                <a class="btn {% if task[json_key] %}btn-success{% else %}btn{% endif %}" 
+                                   href="{{ url_for('processing.json_upload_form', task_id=task.id, json_number=i) }}">
+                                    {% if task[json_key] %}✓ JSON {{ i }}{% else %}JSON {{ i }}{% endif %}
+                                </a>
+                            {% endfor %}
+                        </div>
+                        <div class="task-hints">
+                            {% if task.has_all_jsons %}
+                                <p class="task-hint task-hint-success">✓ All 6 JSONs uploaded</p>
+                                <form method="POST" action="{{ url_for('processing.process_task', task_id=task.id) }}" class="process-form" style="margin-top: 12px;">
+                                    <button type="submit" class="btn btn-primary" style="width: 100%;">Process</button>
+                                </form>
+                            {% else %}
+                                <p class="task-hint">Upload all 6 JSON files to enable processing</p>
+                            {% endif %}
+                        </div>
+                        {% if task.status == 'processed' %}
+                            <div style="margin-top: 12px;">
+                                <a href="{{ url_for('processing.publish_form', task_id=task.id) }}" class="btn btn-primary" style="width: 100%;">Publish</a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-step-state">
+            <p>No video tasks detected yet. Upload videos to begin processing.</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Progress Bar (hidden by default) -->
+<div class="progress-container" id="progressContainer">
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill">0%</div>
+    </div>
+    <div class="progress-message" id="progressMessage">Initializing...</div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const processForms = document.querySelectorAll('.process-form');
+    
+    processForms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const taskId = form.action.split('/').slice(-2, -1)[0];
+            const progressContainer = document.getElementById('progressContainer');
+            const progressFill = document.getElementById('progressFill');
+            const progressMessage = document.getElementById('progressMessage');
+            
+            progressContainer.classList.add('active');
+            
+            // Simulate progress
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 2;
+                if (progress > 100) progress = 100;
+                
+                progressFill.style.width = progress + '%';
+                progressFill.textContent = progress + '%';
+                progressMessage.textContent = progress < 50 ? 'Processing frames...' : 
+                                             progress < 80 ? 'Extracting segments...' : 
+                                             progress < 100 ? 'Transcribing audio...' : 'Complete!';
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    // Actually submit the form to mark as processed
+                    fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Content-Type': 'application/json'
+                        }
+                    }).then(() => {
+                        setTimeout(() => {
+                            progressContainer.classList.remove('active');
+                            location.reload();
+                        }, 1000);
+                    });
+                }
+            }, 100);
+        });
+    });
+});
+</script>
+
+<style>
+.step-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.step-number {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, var(--accent-red), var(--accent-red-light));
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    font-weight: 800;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+}
+
+.step-title-group h2 {
+    margin: 0 0 12px 0;
+    border: none;
+    padding: 0;
+    font-size: 1.8rem;
+}
+
+.step-description {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.6;
+}
+
+.task-hint {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin: 8px 0 0 0;
+}
+
+.task-hint-success {
+    color: var(--success);
+    font-weight: 600;
+}
+
+.empty-step-state {
+    text-align: center;
+    padding: 60px 40px;
+    color: var(--text-muted);
+    background: linear-gradient(135deg, #fff5f5 0%, #ffffff 100%);
+    border-radius: 12px;
+    border: 2px dashed var(--border-color);
+}
+
+.empty-step-state::before {
+    content: '📹';
+    font-size: 4rem;
+    display: block;
+    margin-bottom: 16px;
+    opacity: 0.5;
+}
+</style>
+{% endblock %}
+

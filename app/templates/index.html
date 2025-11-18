@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero-section">
+    <div class="hero-content">
+        <h1 class="hero-title">Video Dataset Toolkit</h1>
+        <p class="hero-subtitle">Moscow City University - Advanced Video Processing System</p>
+        <p class="hero-description">
+            Transform your video annotations into machine learning datasets with ease. 
+            Upload videos, annotate with Label Studio, and publish to Hugging Face Hub.
+        </p>
+        <div class="hero-actions">
+            {% if session.get('cloud_credentials') %}
+                <a href="{{ url_for('dashboard.index') }}" class="btn btn-primary btn-large">
+                    <span>Go to Dashboard</span>
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M7.5 15L12.5 10L7.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </a>
+            {% else %}
+                <a href="{{ url_for('auth.connect') }}" class="btn btn-primary btn-large">
+                    <span>Get Started</span>
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M7.5 15L12.5 10L7.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<section class="features-section">
+    <h2 class="section-title">Key Features</h2>
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon">📹</div>
+            <h3>Video Upload</h3>
+            <p>Upload your video files to cloud storage with automatic compression and processing capabilities.</p>
+        </div>
+        
+        <div class="feature-card">
+            <div class="feature-icon">🏷️</div>
+            <h3>Label Studio Integration</h3>
+            <p>Annotate your videos using Label Studio, a powerful data labeling tool for creating high-quality datasets.</p>
+        </div>
+        
+        <div class="feature-card">
+            <div class="feature-icon">⚙️</div>
+            <h3>Automated Processing</h3>
+            <p>Extract frames, create video clips, and process annotations automatically with our streamlined workflow.</p>
+        </div>
+        
+        <div class="feature-card">
+            <div class="feature-icon">🤗</div>
+            <h3>Hugging Face Publishing</h3>
+            <p>Publish your processed datasets directly to Hugging Face Hub for easy sharing and collaboration.</p>
+        </div>
+    </div>
+</section>
+
+<section class="workflow-section">
+    <h2 class="section-title">How It Works</h2>
+    <div class="workflow-steps">
+        <div class="workflow-step">
+            <div class="workflow-number">1</div>
+            <h3>Upload Video</h3>
+            <p>Upload your video file and give it a name. The system will prepare it for annotation.</p>
+        </div>
+        
+        <div class="workflow-step">
+            <div class="workflow-number">2</div>
+            <h3>Annotate in Label Studio</h3>
+            <p>Create annotations in Label Studio and upload the JSON files with your labeling results.</p>
+        </div>
+        
+        <div class="workflow-step">
+            <div class="workflow-number">3</div>
+            <h3>Process Video</h3>
+            <p>Extract frames, create video clips, and process annotations to build your dataset.</p>
+        </div>
+        
+        <div class="workflow-step">
+            <div class="workflow-number">4</div>
+            <h3>Publish to Hugging Face</h3>
+            <p>Preview your dataset and publish it to Hugging Face Hub with one click.</p>
+        </div>
+    </div>
+</section>
+
+<section class="cta-section">
+    <div class="cta-content">
+        <h2>Ready to Get Started?</h2>
+        <p>Connect to your cloud storage and start creating datasets today.</p>
+        {% if not session.get('cloud_credentials') %}
+            <a href="{{ url_for('auth.connect') }}" class="btn btn-primary btn-large">
+                <span>Connect Now</span>
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M7.5 15L12.5 10L7.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </a>
+        {% else %}
+            <a href="{{ url_for('dashboard.index') }}" class="btn btn-primary btn-large">
+                <span>Go to Dashboard</span>
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M7.5 15L12.5 10L7.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

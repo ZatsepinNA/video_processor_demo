@@ -1,0 +1,9 @@
+Flask
+minio
+python-dotenv
+huggingface-hub
+datasets
+nanoid
+urllib3
+
+

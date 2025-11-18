@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title or "Video Dataset Toolkit - Demo" }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <header class="app-header">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Moscow City University" class="logo" style="display: block;">
+        <div class="app-brand">
+            <span>Video Dataset Toolkit</span>
+        </div>
+        <nav class="app-nav">
+            <a href="{{ url_for('index.home') }}">Home</a>
+            <a href="{{ url_for('auth.connect') }}">Connect</a>
+            {% if session.get('cloud_credentials') %}
+                <a href="{{ url_for('dashboard.index') }}">Dashboard</a>
+                <a href="{{ url_for('auth.disconnect') }}">Disconnect</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="app-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-container">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="app-footer">
+        <span>Moscow City University - Video Dataset Toolkit Demo</span>
+    </footer>
+</body>
+</html>
+
+
